@@ -1,10 +1,10 @@
-export const PHONE_NUMBER = "+380XXXXXXXXX"; // TODO: замініть на реальний номер майстра
+export const PHONE_NUMBER = "+380673170979";
 
 export const VIBER_DEEPLINK = `viber://chat?number=${encodeURIComponent(
   PHONE_NUMBER.replace("+", "")
 )}`;
 
-export const TELEGRAM_LINK = "https://t.me/username"; // TODO: за потреби оновити
+export const TELEGRAM_LINK = "https://t.me/nailflow_entry_bot";
 
 export const INSTAGRAM_URL =
   process.env.NEXT_PUBLIC_INSTAGRAM ?? "#";

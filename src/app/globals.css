@@ -1,8 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f5f5f5;
+  --foreground: #1a1a1a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #101010;
+    --foreground: #f5f5f5;
+  }
 }
 
 @theme inline {
@@ -12,15 +19,65 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  overflow-x: hidden;
 }
 
 body {
-  background: var(--background);
+  background: radial-gradient(circle at top, #f7f3f0 0, #f5f5f5 45%, #ececec 100%);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+  overflow-x: hidden;
+  min-width: 0;
 }
+
+.container-padded {
+  @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 min-w-0;
+}
+
+.glass-panel {
+  @apply rounded-3xl bg-white/70 backdrop-blur-xl border border-white/60;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.08);
+}
+
+.section-padding {
+  @apply py-10 sm:py-16 lg:py-24;
+}
+
+.section-title {
+  @apply text-[28px] sm:text-3xl lg:text-4xl font-semibold tracking-tight text-neutral-900;
+}
+
+.section-subtitle {
+  @apply mt-3 max-w-2xl text-sm sm:text-base text-neutral-600 leading-relaxed;
+}
+
+.badge-soft {
+  @apply inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white/80 px-3 py-1 text-xs font-medium text-neutral-600 shadow-sm;
+}
+
+.primary-button {
+  @apply inline-flex items-center justify-center gap-2 rounded-full bg-neutral-900 px-6 sm:px-7 py-3 text-sm sm:text-base font-medium text-white shadow-lg shadow-neutral-900/20 transition hover:-translate-y-[1px] hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/70 focus-visible:ring-offset-2 focus-visible:ring-offset-white cursor-pointer;
+}
+
+.ghost-button {
+  @apply inline-flex items-center justify-center gap-2 rounded-full border border-neutral-200 bg-white/70 px-6 sm:px-7 py-3 text-sm sm:text-base font-medium text-neutral-800 shadow-sm transition hover:bg-white hover:-translate-y-[1px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-300 focus-visible:ring-offset-1 cursor-pointer;
+}
+
+.gradient-pill {
+  background: linear-gradient(90deg, #f7e9f2, #e6dde8, #f0f0f0);
+}
+
+.hero-gradient-ring {
+  background: radial-gradient(circle at 20% 0, #f7e9f2 0, transparent 55%),
+    radial-gradient(circle at 80% 20%, #e2d7ff 0, transparent 55%),
+    radial-gradient(circle at 0 80%, #f0f0f0 0, transparent 55%);
+}
+

@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: `${baseUrl}/images/hero-manicure.jpg`,
+        url: `${baseUrl}/images/og-preview.jpg`,
         width: 1200,
         height: 630,
         alt: "Преміум манікюр у Святопетрівському — студія NailFlow",
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     title: "Манікюр у Святопетрівському — запис онлайн | NailFlow",
     description:
       "Преміум студія манікюру у Святопетрівському. Стерильність, якісні матеріали, зручний онлайн-запис.",
-    images: [`${baseUrl}/images/hero-manicure.jpg`],
+    images: [`${baseUrl}/images/og-preview.jpg`],
   },
   alternates: {
     canonical: baseUrl,

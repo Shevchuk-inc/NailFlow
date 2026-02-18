@@ -1,8 +1,9 @@
-"use client";
+import { PriceCard } from "@/components/prices/PriceCard";
+import { LoyaltyBadge } from "@/components/prices/LoyaltyBadge";
+import { PricesBookingPanel } from "@/components/prices/PricesBookingPanel";
+import type { PriceItem } from "@/types";
 
-import { scrollToId } from "@/lib/constants";
-
-const priceList = [
+const PRICE_LIST: PriceItem[] = [
   {
     name: "Манікюр + покриття гель-лаком",
     desc: "Повний комплекс: підготовка, вирівнювання та однотонне покриття.",
@@ -44,59 +45,16 @@ export function PricesSection() {
               складності дизайну та стану нігтів.
             </p>
           </div>
-          <div className="rounded-2xl border border-neutral-200 bg-neutral-50/90 px-4 py-3 text-xs sm:text-sm text-neutral-700 max-w-xs">
-            <p className="font-medium text-neutral-900">
-              Для постійних клієнтів
-            </p>
-            <p className="mt-1">
-              Діють персональні умови та пріоритет при записі.
-            </p>
-          </div>
+          <LoyaltyBadge />
         </div>
 
-        <div className="grid min-w-0 gap-4 sm:gap-6 lg:grid-cols-[1.1fr,0.9fr] items-start">
+        <div className="grid min-w-0 items-start gap-4 sm:gap-6 lg:grid-cols-[1.1fr,0.9fr]">
           <div className="min-w-0 space-y-3">
-            {priceList.map((service) => (
-              <div
-                key={service.name}
-                className="flex items-start justify-between gap-4 rounded-2xl border border-neutral-200 bg-white/90 px-4 py-4 sm:px-5 sm:py-5"
-              >
-                <div>
-                  <p className="text-sm sm:text-base font-medium text-neutral-900">
-                    {service.name}
-                  </p>
-                  <p className="mt-1 text-xs sm:text-sm text-neutral-600 leading-relaxed">
-                    {service.desc}
-                  </p>
-                </div>
-                <p className="text-sm sm:text-base font-semibold text-neutral-900 whitespace-nowrap">
-                  {service.price}
-                </p>
-              </div>
+            {PRICE_LIST.map((item) => (
+              <PriceCard key={item.name} {...item} />
             ))}
           </div>
-
-          <div className="glass-panel p-6 sm:p-7 lg:p-8 space-y-5">
-            <p className="text-xs uppercase tracking-[0.16em] text-neutral-500">
-              Для тих, хто планує наперед
-            </p>
-            <p className="text-base sm:text-lg font-semibold text-neutral-900">
-              Рекомендуємо записуватися на 2–3 тижні вперед, щоб
-              забронювати зручний час, особливо вечори та суботу.
-            </p>
-            <ul className="space-y-2 text-xs sm:text-sm text-neutral-600">
-              <li>• Перед записом можна надіслати фото поточного стану нігтів</li>
-              <li>• Попередження про перенесення запису мінімум за 24 години</li>
-              <li>• Можливість підібрати базу під ваш спосіб життя</li>
-            </ul>
-            <button
-              type="button"
-              onClick={() => scrollToId("booking")}
-              className="primary-button w-full justify-center cursor-pointer"
-            >
-              Записатися за поточною вартістю
-            </button>
-          </div>
+          <PricesBookingPanel />
         </div>
       </div>
     </section>

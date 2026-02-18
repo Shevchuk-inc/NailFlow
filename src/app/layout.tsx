@@ -43,6 +43,9 @@ export const metadata: Metadata = {
     "манікюр покриття гель лак",
     "студія манікюру святопетрівське",
   ],
+  icons: {
+    icon: "/favicon.svg",
+  },
 };
 
 export default function RootLayout({

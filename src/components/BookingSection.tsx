@@ -1,16 +1,35 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { submitBooking } from "@/app/actions";
 import { PHONE_NUMBER, VIBER_DEEPLINK, TELEGRAM_LINK } from "@/lib/constants";
 
 const initialBookingState = { success: false, message: "" };
+
+const TIME_SLOTS = [
+  "12:00", "13:00", "14:00", "15:00",
+  "16:00", "17:00", "18:00", "19:00", "20:00",
+];
+
+function getTodayStr() {
+  return new Date().toISOString().split("T")[0];
+}
+
+function formatDatetime(date: string, time: string) {
+  if (!date && !time) return "";
+  if (!date) return time;
+  if (!time) return date;
+  const [y, m, d] = date.split("-");
+  return `${d}.${m}.${y} ${time}`;
+}
 
 function BookingForm() {
   const [state, formAction] = useActionState(
     submitBooking,
     initialBookingState
   );
+  const [selectedDate, setSelectedDate] = useState("");
+  const [selectedTime, setSelectedTime] = useState("");
 
   return (
     <form
@@ -19,8 +38,7 @@ function BookingForm() {
     >
       <p className="text-xs sm:text-sm text-neutral-600 rounded-xl bg-neutral-50 border border-neutral-100 px-3 py-2.5">
         Заявка надсилається <strong>майстру студії</strong> через цей сайт.
-        Відповідь ви отримаєте у <strong>Viber</strong> на вказаний номер — там
-        узгодять дату та час.
+        Майстер зв&apos;яжеться з вами для підтвердження зручного часу.
       </p>
       {state?.message && (
         <p
@@ -55,7 +73,7 @@ function BookingForm() {
             htmlFor="phone"
             className="block text-xs font-medium text-neutral-800"
           >
-            Телефон / Viber *
+            Телефон *
           </label>
           <input
             id="phone"
@@ -93,19 +111,45 @@ function BookingForm() {
         </div>
         <div className="space-y-1.5">
           <label
-            htmlFor="time"
+            htmlFor="date"
             className="block text-xs font-medium text-neutral-800"
           >
-            Бажаний час
+            Бажана дата
           </label>
           <input
-            id="time"
-            name="time"
+            id="date"
+            type="date"
+            min={getTodayStr()}
+            value={selectedDate}
+            onChange={(e) => setSelectedDate(e.target.value)}
             className="w-full rounded-xl border border-neutral-200 bg-white/90 px-3.5 py-2.5 text-sm text-neutral-900 shadow-sm outline-none transition focus:border-neutral-900 focus:ring-1 focus:ring-neutral-900/60"
-            placeholder="Наприклад: будні після 18:00"
           />
         </div>
       </div>
+      <div className="space-y-2">
+        <p className="block text-xs font-medium text-neutral-800">Бажаний час</p>
+        <div className="flex flex-wrap gap-2">
+          {TIME_SLOTS.map((slot) => (
+            <button
+              key={slot}
+              type="button"
+              onClick={() => setSelectedTime(selectedTime === slot ? "" : slot)}
+              className={`rounded-xl border px-3.5 py-2 text-xs font-medium transition ${
+                selectedTime === slot
+                  ? "border-neutral-900 bg-neutral-900 text-white shadow-sm"
+                  : "border-neutral-200 bg-white/90 text-neutral-700 hover:border-neutral-400 hover:bg-neutral-50"
+              }`}
+            >
+              {slot}
+            </button>
+          ))}
+        </div>
+      </div>
+      <input
+        type="hidden"
+        name="datetime"
+        value={formatDatetime(selectedDate, selectedTime)}
+      />
       <div className="space-y-1.5">
         <label
           htmlFor="comment"
@@ -129,8 +173,8 @@ function BookingForm() {
           Надіслати заявку в студію
         </button>
         <p className="text-[11px] text-neutral-500">
-          Надсилаючи форму, ви погоджуєтеся на зв&apos;язок у Viber або по
-          телефону для підтвердження запису.
+          Надсилаючи форму, ви погоджуєтеся на зв&apos;язок по телефону або
+          у месенджері для підтвердження запису.
         </p>
       </div>
     </form>
@@ -150,9 +194,9 @@ export function BookingSection() {
             Залиште заявку на запис
           </h2>
           <p className="section-subtitle">
-            Заповніть кілька полів — та отримайте відповідь у Viber з
-            підтвердженням часу та детальної вартості. Це не зобов&apos;язує
-            до запису, доки ви не підтвердите зручний варіант.
+            Заповніть кілька полів — та отримайте відповідь з підтвердженням
+            часу та детальної вартості. Це не зобов&apos;язує до запису, доки
+            ви не підтвердите зручний варіант.
           </p>
 
           <BookingForm />

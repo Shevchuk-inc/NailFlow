@@ -35,40 +35,28 @@ export async function POST(request: Request) {
 
   const messageText = textLines.join("\n");
 
-  // === VIBER INTEGRATION (чернетка для продакшену) ===
-  // Для реальної автоматичної відправки в Viber вам знадобиться:
-  // 1) Зареєструвати Viber Bot / Business Messages та отримати token
-  // 2) Дізнатися Viber ID одержувача (майстра)
-  //
-  // Приклад очікуваних змінних середовища у .env:
-  // VIBER_BOT_TOKEN="your-token"
-  // VIBER_RECEIVER_ID="user-or-subscriber-id"
-  //
-  // Нижче — приклад запиту до офіційного Viber Public Account API.
+  // === TELEGRAM Bot API ===
+  // Змінні середовища у .env.local:
+  // TELEGRAM_BOT_TOKEN="7123456789:AAF..."  (з @BotFather)
+  // TELEGRAM_CHAT_ID="123456789"            (ваш особистий chat_id)
 
-  const token = process.env.VIBER_BOT_TOKEN;
-  const receiver = process.env.VIBER_RECEIVER_ID;
+  const tgToken = process.env.TELEGRAM_BOT_TOKEN;
+  const tgChatId = process.env.TELEGRAM_CHAT_ID;
 
-  if (token && receiver) {
+  if (tgToken && tgChatId) {
     try {
-      await fetch("https://chatapi.viber.com/pa/send_message", {
+      await fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Viber-Auth-Token": token,
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          receiver,
-          type: "text",
+          chat_id: tgChatId,
           text: messageText,
         }),
       });
     } catch (error) {
-      console.error("Помилка надсилання в Viber:", error);
-      // Не падаємо для користувача — просто не відправляємо в Viber
+      console.error("Помилка надсилання в Telegram:", error);
     }
   } else {
-    // Якщо інтеграцію не налаштовано — можна підключити email / логування
     console.log("[BOOKING]", messageText);
   }
 

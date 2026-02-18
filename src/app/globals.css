@@ -81,3 +81,9 @@ body {
     radial-gradient(circle at 0 80%, #f0f0f0 0, transparent 55%);
 }
 
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+

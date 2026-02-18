@@ -3,6 +3,8 @@
 import { useActionState, useState } from "react";
 import { submitBooking } from "@/app/actions";
 import { PHONE_NUMBER, VIBER_DEEPLINK, TELEGRAM_LINK } from "@/lib/constants";
+import { CustomDatePicker } from "@/components/CustomDatePicker";
+import { CustomSelect } from "@/components/CustomSelect";
 
 const initialBookingState = { success: false, message: "" };
 
@@ -11,9 +13,12 @@ const TIME_SLOTS = [
   "16:00", "17:00", "18:00", "19:00", "20:00",
 ];
 
-function getTodayStr() {
-  return new Date().toISOString().split("T")[0];
-}
+const SERVICES = [
+  "Манікюр + покриття",
+  "Манікюр без покриття",
+  "Зміцнення / вирівнювання",
+  "Дизайн / спецзапит",
+];
 
 function formatDatetime(date: string, time: string) {
   if (!date && !time) return "";
@@ -30,11 +35,33 @@ function BookingForm() {
   );
   const [selectedDate, setSelectedDate] = useState("");
   const [selectedTime, setSelectedTime] = useState("");
+  const [service, setService] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  function validate(data: FormData): Record<string, string> {
+    const errs: Record<string, string> = {};
+    const name = String(data.get("name") || "").trim();
+    const phone = String(data.get("phone") || "").trim();
+    if (!name) errs.name = "Вкажіть ваше ім'я";
+    if (!phone) errs.phone = "Вкажіть номер телефону";
+    else if (!/^[\d\s\+\-\(\)]{7,15}$/.test(phone)) errs.phone = "Невірний формат номера";
+    return errs;
+  }
+
+  function handleSubmit(formData: FormData) {
+    const errs = validate(formData);
+    if (Object.keys(errs).length > 0) {
+      setErrors(errs);
+      return;
+    }
+    setErrors({});
+    formAction(formData);
+  }
 
   return (
     <form
-      action={formAction}
-      className="mt-8 glass-panel p-5 sm:p-6 lg:p-7 space-y-5"
+      action={handleSubmit}
+      className="mt-8 rounded-3xl border border-neutral-100 bg-white p-5 sm:p-6 lg:p-7 space-y-5 shadow-sm"
     >
       <p className="text-xs sm:text-sm text-neutral-600 rounded-xl bg-neutral-50 border border-neutral-100 px-3 py-2.5">
         Заявка надсилається <strong>майстру студії</strong> через цей сайт.
@@ -63,10 +90,15 @@ function BookingForm() {
           <input
             id="name"
             name="name"
-            required
-            className="w-full rounded-xl border border-neutral-200 bg-white/90 px-3.5 py-2.5 text-sm text-neutral-900 shadow-sm outline-none transition focus:border-neutral-900 focus:ring-1 focus:ring-neutral-900/60"
+            className={`w-full rounded-xl border bg-white/90 px-3.5 py-2.5 text-sm text-neutral-900 shadow-sm outline-none transition ${
+              errors.name
+                ? "border-red-400 focus:border-red-500"
+                : "border-neutral-200 focus:border-neutral-900 focus:ring-1 focus:ring-neutral-900/60"
+            }`}
             placeholder="Як до вас звертатися"
+            onChange={() => errors.name && setErrors(e => ({ ...e, name: "" }))}
           />
+          {errors.name && <p className="text-xs text-red-500">{errors.name}</p>}
         </div>
         <div className="space-y-1.5">
           <label
@@ -78,52 +110,35 @@ function BookingForm() {
           <input
             id="phone"
             name="phone"
-            required
-            className="w-full rounded-xl border border-neutral-200 bg-white/90 px-3.5 py-2.5 text-sm text-neutral-900 shadow-sm outline-none transition focus:border-neutral-900 focus:ring-1 focus:ring-neutral-900/60"
+            className={`w-full rounded-xl border bg-white/90 px-3.5 py-2.5 text-sm text-neutral-900 shadow-sm outline-none transition ${
+              errors.phone
+                ? "border-red-400 focus:border-red-500"
+                : "border-neutral-200 focus:border-neutral-900 focus:ring-1 focus:ring-neutral-900/60"
+            }`}
             placeholder="+380..."
+            onChange={() => errors.phone && setErrors(e => ({ ...e, phone: "" }))}
           />
+          {errors.phone && <p className="text-xs text-red-500">{errors.phone}</p>}
         </div>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <label
-            htmlFor="service"
-            className="block text-xs font-medium text-neutral-800"
-          >
+          <label className="block text-xs font-medium text-neutral-800">
             Бажана послуга
           </label>
-          <select
-            id="service"
-            name="service"
-            className="w-full rounded-xl border border-neutral-200 bg-white/90 px-3.5 py-2.5 text-sm text-neutral-900 shadow-sm outline-none transition focus:border-neutral-900 focus:ring-1 focus:ring-neutral-900/60"
-            defaultValue=""
-          >
-            <option value="" disabled>
-              Оберіть варіант
-            </option>
-            <option value="Манікюр + покриття">Манікюр + покриття</option>
-            <option value="Манікюр без покриття">Манікюр без покриття</option>
-            <option value="Зміцнення / вирівнювання">
-              Зміцнення / вирівнювання
-            </option>
-            <option value="Дизайн / спецзапит">Дизайн / спецзапит</option>
-          </select>
+          <CustomSelect
+            options={SERVICES}
+            value={service}
+            onChange={setService}
+            placeholder="Оберіть варіант"
+          />
+          <input type="hidden" name="service" value={service} />
         </div>
         <div className="space-y-1.5">
-          <label
-            htmlFor="date"
-            className="block text-xs font-medium text-neutral-800"
-          >
+          <label className="block text-xs font-medium text-neutral-800">
             Бажана дата
           </label>
-          <input
-            id="date"
-            type="date"
-            min={getTodayStr()}
-            value={selectedDate}
-            onChange={(e) => setSelectedDate(e.target.value)}
-            className="w-full rounded-xl border border-neutral-200 bg-white/90 px-3.5 py-2.5 text-sm text-neutral-900 shadow-sm outline-none transition focus:border-neutral-900 focus:ring-1 focus:ring-neutral-900/60"
-          />
+          <CustomDatePicker value={selectedDate} onChange={setSelectedDate} />
         </div>
       </div>
       <div className="space-y-2">
@@ -198,11 +213,10 @@ export function BookingSection() {
             часу та детальної вартості. Це не зобов&apos;язує до запису, доки
             ви не підтвердите зручний варіант.
           </p>
-
           <BookingForm />
         </div>
 
-        <aside className="glass-panel p-6 sm:p-7 lg:p-8 space-y-5">
+        <aside className="rounded-3xl border border-neutral-100 bg-white p-6 sm:p-7 lg:p-8 space-y-5 shadow-sm">
           <p className="text-xs uppercase tracking-[0.16em] text-neutral-500">
             Контакти
           </p>
